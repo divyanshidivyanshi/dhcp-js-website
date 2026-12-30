@@ -4,28 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DHCP - Diabetes Health Care Programme</title>
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <h1>DHCP - Diabetes Health Care Programme</h1>
-  <p id="status">Checking server...</p>
+  <main class="container">
+    <header class="header">
+      <h1>DHCP - Diabetes Health Care Programme</h1>
+      <p id="status" class="status">Checking server...</p>
+    </header>
 
-  <form id="risk-form">
-    <label>HbA1c (%): <input type="number" step="0.1" name="hba1c" value="5.7" required /></label><br />
-    <label>Glucose (mg/dL): <input type="number" name="glucose" value="110" required /></label><br />
-    <label>BMI: <input type="number" step="0.1" name="bmi" value="24.5" required /></label><br />
-    <label>Blood Pressure (mm Hg): <input type="number" name="bloodPressure" value="72" required /></label><br />
-    <label>Age: <input type="number" name="age" value="30" required /></label><br />
-    <button type="submit">Check Risk</button>
-  </form>
+    <section class="card">
+      <h2>Diabetes Screening Risk Check</h2>
+      <form id="risk-form">
+        <div class="grid">
+          <label>HbA1c (%) <input type="number" step="0.1" name="hba1c" value="5.7" required /></label>
+          <label>Glucose (mg/dL) <input type="number" name="glucose" value="110" required /></label>
+          <label>BMI <input type="number" step="0.1" name="bmi" value="24.5" required /></label>
+          <label>Blood Pressure (mm Hg) <input type="number" name="bloodPressure" value="72" required /></label>
+          <label>Age <input type="number" name="age" value="30" required /></label>
+        </div>
+        <button type="submit">Check Risk</button>
+      </form>
+      <pre id="result"></pre>
+      <p class="disclaimer">Educational screening only—not a medical diagnosis.</p>
+    </section>
 
-  <pre id="result"></pre>
-  <hr />
-  <h2>Capsule AI Chat</h2>
-  <div id="chat-log"></div>
-  <form id="chat-form">
-    <input type="text" id="chat-input" placeholder="Ask Capsule about HbA1c or diet..." required />
-    <button type="submit">Send</button>
-  </form>
+    <section class="card">
+      <h2>Capsule AI Chat</h2>
+      <div id="chat-log"></div>
+      <form id="chat-form" class="chat-row">
+        <input type="text" id="chat-input" placeholder="Ask Capsule about HbA1c or diet..." required />
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </main>
   <script src="/app.js"></script>
 </body>
 </html>
