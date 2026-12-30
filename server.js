@@ -13,7 +13,9 @@ const ai = process.env.GEMINI_API_KEY
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
-
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, step: 5, app: "DHCP" });
 });
@@ -55,6 +57,10 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`DHCP running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`DHCP running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
