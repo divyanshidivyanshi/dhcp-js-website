@@ -26,10 +26,64 @@ const chatForm = document.getElementById("chat-form");
 const chatInput = document.getElementById("chat-input");
 const chatLog = document.getElementById("chat-log");
 
-function appendMessage(sender, text) {
-  const line = document.createElement("p");
-  line.textContent = `${sender}: ${text}`;
-  chatLog.appendChild(line);
+function formatMarkdown(text) {
+  // 1. Escape raw HTML first for safety
+  let safe = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  // 2. Bold (**text**) and line breaks
+  safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+
+  // 3. Turn "- " or "* " lines into clean bullet lists
+  const lines = safe.split("\n");
+  let html = "";
+  let inList = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^[-*]\s+/.test(trimmed)) {
+      if (!inList) {
+        html += "<ul>";
+        inList = true;
+      }
+      html += `<li>${trimmed.replace(/^[-*]\s+/, "")}</li>`;
+    } else {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+      if (trimmed) {
+        html += `<p>${trimmed}</p>`;
+      }
+    }
+  }
+  if (inList) html += "</ul>";
+  return html;
+}
+
+function appendMessage(sender, text, isHtml = false) {
+  const bubble = document.createElement("div");
+  bubble.className = sender === "You" ? "chat-msg user-msg" : "chat-msg bot-msg";
+
+  const label = document.createElement("div");
+  label.className = "chat-sender";
+  label.textContent = sender;
+
+  const body = document.createElement("div");
+  body.className = "chat-body";
+  if (isHtml) {
+    body.innerHTML = formatMarkdown(text);
+  } else {
+    body.textContent = text;
+  }
+
+  bubble.appendChild(label);
+  bubble.appendChild(body);
+  chatLog.appendChild(bubble);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return body;
 }
 
 chatForm.addEventListener("submit", async (e) => {
@@ -39,8 +93,7 @@ chatForm.addEventListener("submit", async (e) => {
 
   appendMessage("You", message);
   chatInput.value = "";
-  appendMessage("Capsule", "Thinking...");
-  const pendingLine = chatLog.lastElementChild;
+  const pendingBody = appendMessage("Capsule", "Thinking...");
 
   try {
     const res = await fetch("/api/chat", {
@@ -49,10 +102,13 @@ chatForm.addEventListener("submit", async (e) => {
       body: JSON.stringify({ message })
     });
     const data = await res.json();
-    pendingLine.textContent = data.ok
-      ? `Capsule: ${data.reply}`
-      : `Capsule (Error): ${data.error}`;
+    if (data.ok) {
+      pendingBody.innerHTML = formatMarkdown(data.reply);
+    } else {
+      pendingBody.textContent = `Error: ${data.error}`;
+    }
   } catch {
-    pendingLine.textContent = "Capsule (Error): Network request failed.";
+    pendingBody.textContent = "Error: Network request failed.";
   }
+  chatLog.scrollTop = chatLog.scrollHeight;
 });

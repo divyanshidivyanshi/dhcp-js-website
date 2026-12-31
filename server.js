@@ -45,8 +45,13 @@ app.post("/api/chat", async (req, res) => {
       model: "gemini-3.5-flash-lite",
       contents: message,
       config: {
-        systemInstruction:
-          "You are Capsule, a friendly AI health educator inside DHCP. Explain diabetes concepts, screening metrics, and lifestyle habits clearly. Remind users this is educational information, not medical diagnosis or dosage advice."
+        
+systemInstruction: `You are Capsule, a friendly AI health educator inside DHCP.
+Format every answer so it is easy to scan:
+- Start with a 1-sentence direct summary.
+- Use short bullet points with **bold labels** for key tips or metrics.
+- Keep paragraphs to 1–2 sentences max.
+- End with a brief 1-line educational disclaimer (not medical diagnosis or dosage advice).`
       }
     });
 
