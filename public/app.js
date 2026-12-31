@@ -33,32 +33,42 @@ function formatMarkdown(text) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-  // 2. Bold (**text**) and line breaks
-  safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  // 2. Bold (**text**) and italic (*text*)
+  safe = safe
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
 
-  // 3. Turn "- " or "* " lines into clean bullet lists
+  // 3. Parse headings (##, ###), bullet lists (- or *), and paragraphs
   const lines = safe.split("\n");
   let html = "";
   let inList = false;
 
   for (const line of lines) {
     const trimmed = line.trim();
+
     if (/^[-*]\s+/.test(trimmed)) {
       if (!inList) {
         html += "<ul>";
         inList = true;
       }
       html += `<li>${trimmed.replace(/^[-*]\s+/, "")}</li>`;
-    } else {
-      if (inList) {
-        html += "</ul>";
-        inList = false;
-      }
-      if (trimmed) {
-        html += `<p>${trimmed}</p>`;
-      }
+      continue;
+    }
+
+    if (inList) {
+      html += "</ul>";
+      inList = false;
+    }
+
+    if (/^###\s+/.test(trimmed)) {
+      html += `<h4>${trimmed.replace(/^###\s+/, "")}</h4>`;
+    } else if (/^##\s+/.test(trimmed)) {
+      html += `<h3>${trimmed.replace(/^##\s+/, "")}</h3>`;
+    } else if (trimmed) {
+      html += `<p>${trimmed}</p>`;
     }
   }
+
   if (inList) html += "</ul>";
   return html;
 }
