@@ -128,3 +128,20 @@ pre {
   font-size: 0.85rem;
   margin-top: 12px;
 }
+.hero-img {
+  width: 100%;
+  height: 180px;       /* controls exact banner height */
+  max-height: 180px;
+  object-fit: cover;   /* crops cleanly without stretching */
+  object-position: center 25%; /* keeps faces/subjects framed nicely */
+  border-radius: 10px;
+  margin-bottom: 14px;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .hero-img {
+    height: 135px;
+    max-height: 135px;
+  }
+}
